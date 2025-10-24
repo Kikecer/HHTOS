@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="Reproductor MP3 simple con biblioteca, búsqueda y gestión de usuarios." />
+    <title>Reproductor MP3</title>
+    <link rel="icon" type="image/svg+xml" href="/vite.svg" />
+
+    <!-- Tipografía rápida -->
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600&display=swap" rel="stylesheet" />
+
+    <!-- Hoja de estilos principal -->
+    <link rel="stylesheet" href="./src/style.css" />
+
+    <!-- Estilos básicos para mejorar disposición y aspecto rápidamente -->
+    <style>
+      :root{
+        --bg:#f6f7fb;
+        --card:#ffffff;
+        --accent:#4f46e5;
+        --muted:#6b7280;
+        --radius:10px;
+        --gap:16px;
+      }
+      *{box-sizing:border-box}
+      html,body{height:100%}
+      body{
+        margin:0;
+        font-family:'Inter', system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial;
+        background:var(--bg);
+        color:#111827;
+        -webkit-font-smoothing:antialiased;
+        padding:24px;
+      }
+
+      .player, .library, .search-results, .user-list, .current-track{
+        background:var(--card);
+        border-radius:var(--radius);
+        padding:16px;
+        box-shadow:0 6px 18px rgba(15,23,42,0.06);
+        margin-bottom:var(--gap);
+      }
+
+      audio{
+        width:100%;
+        outline:none;
+        border-radius:var(--radius);
+      }
+
+      h1{
+        margin:8px 0 12px;
+        font-size:1.1rem;
+        color:var(--accent);
+        letter-spacing:0.2px;
+      }
+
+      /* Layout responsivo simple: una columna en móvil, dos en escritorio */
+      .layout{
+        max-width:1100px;
+        margin:0 auto;
+        display:grid;
+        grid-template-columns:1fr;
+        gap:var(--gap);
+      }
+      @media (min-width:900px){
+        .layout{ grid-template-columns: 2fr 1fr; align-items:start; }
+        .player{ grid-column:1 / -1; } /* reproductor encima */
+      }
+
+      /* Controles y listas */
+      .controls, .current-track-controls{ display:flex; gap:8px; flex-wrap:wrap; margin-top:8px; }
+      button{
+        background:var(--accent);
+        color:#fff;
+        border:0;
+        padding:8px 12px;
+        border-radius:8px;
+        cursor:pointer;
+        font-weight:600;
+      }
+      input[type="text"]{
+        padding:8px 10px;
+        border:1px solid #e6e7eb;
+        border-radius:8px;
+        width:100%;
+      }
+
+      .track-info, .songTitle, .songArtist, .songDuration, .userName{
+        display:block;
+        color:var(--muted);
+        font-size:0.92rem;
+      }
+      ul{ list-style:none; padding:0; margin:0; display:grid; gap:8px; }
+      li{ display:flex; justify-content:space-between; gap:12px; padding:8px; border-radius:8px; background:linear-gradient(180deg,#ffffff,#fbfbff); align-items:center;}
+
+      .track-info, .songTitle, .songArtist, .songDuration, .userName{ margin-top:4px; }
+      #songList li audio{ width:250px; }
+      #searchResultList li audio{ width:250px; }
+      #users li audio{ width:250px; }
+      #currentTrack audio{ width:250px; }
+
+      .songTitle{ font-weight:600; color:#111827; } 
+      .songArtist, .songDuration{ font-size:0.85rem; }  
+      .userName{ font-weight:600; color:#111827; }
+      
+      span{ margin-right:12px; }
+      
+  </style>
+  </head>
+  <body>
+    <h1>Reproductor de Musica</h1>
+
+    <div class="player">
+      <audio id="audio" controls>
+        <source id="audioSource" src="" type="audio/mpeg" />
+        Your browser does not support the audio element.
+      </audio>
+      <div class="controls">
+        <button id="prev">Anterior</button>
+        <button id="playPause">Reproducir/Pausar</button>
+        <button id="next">Siguiente</button>
+      </div>
+      <div class="track-info">
+        <span id="trackTitle">Título de la canción</span>
+        <span id="trackArtist">Artista</span>
+        <span id="trackDuration">Duración</span>
+      </div>
+    </div>
+
+
+    <h1>Biblioteca</h1>
+    <label for="songSearch">Buscar canción:</label>
+    <input type="text" id="songSearch" placeholder="Título de la canción" />
+    <div class="library" id="library">
+      <ul id="songList">
+        <li>
+    <ul id="songList">
+<li>
+  <audio controls>
+    <source src="./music/Survivor  I Will Survive.mp3" type="audio/mpeg"></source>
+  </audio>
+  <span class="songTitle">Survivor x I Will Survive</span>
+  <span class="songArtist">Glee Cast</span>
+  <span class="songDuration">3:22</span>
+</li>
+  <li>
+    <audio controls>
+      <source src="./music/2hollis - poster boy (Slowed Reverb).mp3" type="audio/mpeg"></source>
+    </audio>
+    <span class="songTitle">poster boy</span>
+    <span class="songArtist">2hollis</span>
+    <span class="songDuration">2:38</span>
+  </li>
+</ul>
+        </li>
+      </ul>
+    </div>
+
+    <h1>Resultados de la búsqueda</h1>
+    <div class="search-results" id="searchResults">
+      <ul id="searchResultList">
+        <li>
+          <span class="songTitle">Título de la canción</span>
+          <span class="songArtist">Artista</span>
+          <span class="songDuration">Duración</span>
+        </li>
+      </ul>
+    </div>
+
+    <h1>Usuarios</h1>
+    <div class="user-list" id="userList">
+      <ul id="users">
+        <li>
+          <span class="userName">Nombre de usuario</span>
+        </li>
+      </ul>
+      <button id="addUser">Agregar Usuario</button>
+      <input type="text" id="newUserName" placeholder="Nombre de usuario" />
+      <button id="removeUser">Eliminar Usuario</button>
+      <input type="text" id="removeUserName" placeholder="Nombre de usuario" />
+    </div>
+
+    <h1>Reproduciendo</h1>
+    <div class="current-track" id="currentTrack">
+      <span id="currentTrackTitle">Título de la canción</span>
+      <div class="current-track-controls">
+        <button id="currentPrev">Anterior</button>
+        <button id="currentPlayPause">Reproducir/Pausar</button>
+        <button id="currentNext">Siguiente</button>
+      </div>
+    </div>
+
+
+    <script src="./src/main.js"></script>
+  </body>
+</html>

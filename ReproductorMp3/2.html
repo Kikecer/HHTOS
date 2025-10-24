@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Reproductor de Música</title>
+    <link rel="stylesheet" href="./2.css" />
+    <link href="https://unpkg.com/tailwindcss@^2/dist/tailwind.min.css" rel="stylesheet" />
+</head>
+<body class="bg-gray-900 text-white">
+
+    <main class="container mx-auto py-6 space-y-8">
+        <header>
+            <h1 class="text-4xl font-semibold">Reproductor de Música</h1>
+            <p class="text-sm text-gray-300">Lista de pistas</p>
+        </header>
+
+        <!-- Lista de pistas -->
+        <section class="space-y-6">
+            <!-- Pista 1 -->
+            <article class="track bg-gray-800 p-4 rounded-md shadow-sm">
+                <div class="flex items-center space-x-4">
+                    <img class="w-24 h-24 object-cover rounded" src="./pictures/image.png" alt="Portada Feels Like Music" />
+                    <div>
+                        <h2 class="text-2xl">Feels Like Music (Junkie XL Remix) (HQ)</h2>
+                        <p class="text-sm text-gray-300">Tom Jones</p>
+                    </div>
+                </div>
+                <audio src="./music/Tom Jones - Feels Like Music (Junkie XL Remix) (HQ).mp3" preload="metadata"></audio>
+            </article>
+
+            <!-- Pista 2 -->
+            <article class="track bg-gray-800 p-4 rounded-md shadow-sm">
+                <div class="flex items-center space-x-4">
+                    <img class="w-24 h-24 object-cover rounded" src="./pictures/image copy 2.png" alt="Portada Survivor / I Will Survive" />
+                    <div>
+                        <h2 class="text-2xl">Survivor x I Will Survive</h2>
+                        <p class="text-sm text-gray-300">Glee Cast</p>
+                    </div>
+                </div>
+                <audio src="./music/Survivor  I Will Survive.mp3" preload="metadata"></audio>
+            </article>
+
+            <!-- Pista 3 -->
+            <article class="track bg-gray-800 p-4 rounded-md shadow-sm">
+                <div class="flex items-center space-x-4">
+                    <img class="w-24 h-24 object-cover rounded" src="./pictures/image copy.png" alt="Portada Poster Boy (Slowed Reverb)" />
+                    <div>
+                        <h2 class="text-2xl">Poster Boy (Slowed Reverb)</h2>
+                        <p class="text-sm text-gray-300">2hollis</p>
+                    </div>
+                </div>
+                <audio src="./music/2hollis - poster boy (Slowed Reverb).mp3" preload="metadata"></audio>
+            </article>
+
+            <!-- Pista 4 -->
+            <article class="track bg-gray-800 p-4 rounded-md shadow-sm">
+                <div class="flex items-center space-x-4">
+                    <img class="w-24 h-24 object-cover rounded" src="./pictures/image copy 3.png" alt="Portada Scarface (Push It To The Limit)" />
+                    <div>
+                        <h2 class="text-2xl">Scarface (Push It To The Limit)</h2>
+                        <p class="text-sm text-gray-300">Paul Engemann: Tema</p>
+
+                    </div>
+                </div>
+                <audio src="./music/Scarface (Push It To The Limit).mp3" preload="metadata"></audio>
+            </article>
+
+            <!-- Pista 5 -->
+            <article class="track bg-gray-800 p-4 rounded-md shadow-sm">
+                <div class="flex items-center space-x-4">
+                    <img class="w-24 h-24 object-cover rounded" src="./pictures/image copy 4.png" alt="Portada Scarface (Push It To The Limit)" />
+                    <div>
+                        <h2 class="text-2xl">Punkrocker</h2>
+                        <p class="text-sm text-gray-300">Teddybears</p>
+
+                    </div>
+                </div>
+                <audio src="./music/Teddybears - Punkrocker (subtitulada al español)  Superman  Superman final song.mp3" preload="metadata"></audio>
+        </section>
+    </main>
+
+    <script>
+    document.addEventListener('DOMContentLoaded', () => {
+        const tracks = Array.from(document.querySelectorAll('article.track')).map(track => ({
+            title: track.querySelector('h2')?.textContent.trim(),
+            artist: track.querySelector('p')?.textContent.trim(),
+            img: track.querySelector('img')?.src,
+            audio: track.querySelector('audio')?.src
+        }));
+
+        // Oculta la lista original
+        document.querySelector('section').style.display = 'none';
+
+        // Crear reproductor principal
+        const player = document.createElement('div');
+        player.className = 'track bg-gray-800 p-4 rounded-md shadow-sm container mx-auto mt-10';
+        player.innerHTML = `
+            <div class="flex items-center space-x-4">
+                <img id="player-img" class="w-24 h-24 object-cover rounded" src="" alt="">
+                <div>
+                    <h2 id="player-title" class="text-2xl"></h2>
+                    <p id="player-artist" class="text-sm text-gray-300"></p>
+                </div>
+            </div>
+            <audio id="player-audio" class="w-full mt-4" controls preload="metadata"></audio>
+            <div class="mt-3 space-x-2">
+                <button id="prev-btn" class="button bg-gray-700 px-3 py-1 rounded">Retroceder</button>
+                <button id="toggle-btn" class="button bg-gray-700 px-3 py-1 rounded">Reproducir / Pausar</button>
+                <button id="next-btn" class="button bg-gray-700 px-3 py-1 rounded">Adelantar</button>
+            </div>
+        `;
+        document.body.appendChild(player);
+
+        let index = 0;
+        const imgEl = document.getElementById('player-img');
+        const titleEl = document.getElementById('player-title');
+        const artistEl = document.getElementById('player-artist');
+        const audioEl = document.getElementById('player-audio');
+
+        function loadTrack(i) {
+            const t = tracks[i];
+            titleEl.textContent = t.title;
+            artistEl.textContent = t.artist;
+            imgEl.src = t.img;
+            audioEl.src = t.audio;
+            audioEl.load();
+        }
+
+        document.getElementById('prev-btn').addEventListener('click', () => {
+            index = (index - 1 + tracks.length) % tracks.length;
+            loadTrack(index);
+            audioEl.play();
+        });
+
+        document.getElementById('next-btn').addEventListener('click', () => {
+            index = (index + 1) % tracks.length;
+            loadTrack(index);
+            audioEl.play();
+        });
+
+        document.getElementById('toggle-btn').addEventListener('click', () => {
+            if (audioEl.paused) audioEl.play(); else audioEl.pause();
+        });
+
+        loadTrack(index);
+    });
+    </script>
+</body>
+</html>
